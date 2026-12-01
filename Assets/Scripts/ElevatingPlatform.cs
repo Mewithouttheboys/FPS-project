@@ -84,6 +84,7 @@ public class ElevatingPlatform : MonoBehaviour
     {
         isUnlocked = true;
         delayTimer = activationDelay;
+        Debug.Log($"Floor {currentFloorIndex} unlocked. Waiting for board: {requirePlayerBoarded}, Player on platform: {playerOnPlatform}");
     }
 
     private void FixedUpdate()

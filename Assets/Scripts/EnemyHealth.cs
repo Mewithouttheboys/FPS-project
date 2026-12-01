@@ -5,7 +5,7 @@ public class EnemyHealth : MonoBehaviour
 {
     // How much damage the enemy can take before it dies.
     [SerializeField] float hitPoints = 100f;
-    [SerializeField] float damage = 50f;
+    [SerializeField] float damage = 25f;
     PlayerHealth target;
 
     // True once the enemy has died. Other scripts check it through IsDead().

@@ -104,8 +104,8 @@ public class Weapon : MonoBehaviour
 
         // Four of the Raycast parameters: where from, which direction, what we hit, how far.
         // "out hit" fills in our RaycastHit. The mask skips the Weapons layer, and Ignore keeps trigger colliders such as pickups from blocking shots.
-        if (Physics.Raycast(FPCamera.transform.position, FPCamera.transform.forward,
-                out hit, range, shootMask, QueryTriggerInteraction.Ignore))
+        if (Physics.Raycast(FPCamera.transform.position, FPCamera.transform.forward, out hit, range, shootMask, QueryTriggerInteraction.Ignore))
+        
         {
             print("I hit this: " + hit.transform.name);
             // Damage the target (added in the tutorial)
@@ -114,7 +114,7 @@ public class Weapon : MonoBehaviour
 
             CreateImpact(hit);
 
-            if(target = null)
+            if(target == null)
             {
                 return;
             }

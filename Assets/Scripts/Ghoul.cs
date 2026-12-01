@@ -23,8 +23,7 @@ public class Ghoul : MonoBehaviour
     EnemyHealth health;
 
 
-    //gemini stuff
-    public event Action<Ghoul> OnEnemyDied;
+    
 
     private bool isProvoked = false;
 
@@ -44,6 +43,10 @@ public class Ghoul : MonoBehaviour
             Die();
         }
     }
+
+    
+    //gemini stuff
+    public event Action<Ghoul> OnEnemyDied;
 
     public void Die()
     {
