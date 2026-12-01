@@ -107,7 +107,7 @@ public class Weapon : MonoBehaviour
 
 
             CreateImpact(hit);
-            target.TakeDamage(damage);
+            
             
 
             if(target = null)
@@ -115,7 +115,7 @@ public class Weapon : MonoBehaviour
                 return;
             }
 
-            
+            target.TakeDamage(damage);
         }
     }
 
