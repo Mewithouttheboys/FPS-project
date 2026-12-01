@@ -6,28 +6,28 @@ using UnityEngine.AI;
 
 public class Ghoul : MonoBehaviour
 {
-    //gemini stuff
-    public event Action<Ghoul> OnEnemyDied;
-
     [SerializeField] private float maxHealth = 100f;
     private float currentHealth;
     private bool isDead = false;
 
     [SerializeField] private Transform target;
 
-        // How close the player can get before the enemy takes notice
     [SerializeField] float chaseRange = 5.0f;
 
-    float distanceToTarget = Mathf.Infinity;
-
     [SerializeField] float turnSpeed = 5.0f;
-
-    //UnityEngine.AI.
+    
+    float distanceToTarget = Mathf.Infinity;
+    
     NavMeshAgent nma;
 
     EnemyHealth health;
 
+
+    //gemini stuff
+    public event Action<Ghoul> OnEnemyDied;
+
     private bool isProvoked = false;
+
 
     private void Awake()
         {
@@ -60,7 +60,6 @@ public class Ghoul : MonoBehaviour
     // Start is called before the first frame update
     void Start()
     {
-
         nma = GetComponent<NavMeshAgent>();
 
         health = GetComponent<EnemyHealth>();
@@ -83,28 +82,14 @@ public class Ghoul : MonoBehaviour
 
         if(isProvoked)
         {
-            EngageTarget(); // Not defined yet
+            EngageTarget();
         }
         
         else if(distanceToTarget <= chaseRange)
         {
             isProvoked = true;
-            // nma.SetDestination(target.position);
         }
-
-
-        
-
     }
-
-
-
-    //void OnDrawGizmosSelected()
-    //{
-        // Display the chase radius when selected
-       // Gizmos.color = Color.yellow; // Choose a color
-        //Gizmos.DrawWireSphere(transform.position, chaseRange);
-    //}
 
 
     private void EngageTarget()
@@ -151,5 +136,11 @@ public class Ghoul : MonoBehaviour
     {
         isProvoked = true;
     }
-
+    
+    void OnDrawGizmosSelected()
+    {
+        // Display the chase radius when selected
+        Gizmos.color = Color.yellow; // Choose a color
+        Gizmos.DrawWireSphere(transform.position, chaseRange);
+    }
 }
