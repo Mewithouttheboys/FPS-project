@@ -1,13 +1,10 @@
-//using System.Collections;
-//using System.Collections.Generic;
-using System;
 using UnityEngine;
 using UnityEngine.AI;
 
 public class Ghoul : MonoBehaviour
 {
     //gemini stuff
-    public event Action<Ghoul> OnEnemyDied;
+    //public event Action<Ghoul> OnEnemyDied;
 
     [SerializeField] private float maxHealth = 100f;
     private float currentHealth;
@@ -36,27 +33,27 @@ public class Ghoul : MonoBehaviour
             currentHealth = maxHealth;
         }
 
-    public void TakeDamage(float amount)
-    {
-        if (isDead) return;
+    // public void TakeDamage(float amount)
+    // {
+    //     if (isDead) return;
 
-        currentHealth -= amount;
-        if (currentHealth <= 0f)
-        {
-            Die();
-        }
-    }
+    //     currentHealth -= amount;
+    //     if (currentHealth <= 0f)
+    //     {
+    //         Die();
+    //     }
+    // }
     
 
-    public void Die()
-    {
-        if (isDead) return;
-        isDead = true;
+    // public void Die()
+    // {
+    //     if (isDead) return;
+    //     isDead = true;
 
-        // Notify the platform (and anything else listening) that this enemy died
-        OnEnemyDied?.Invoke(this);
-        Destroy(gameObject);
-    }
+    //     // Notify the platform (and anything else listening) that this enemy died
+    //     OnEnemyDied?.Invoke(this);
+    //     Destroy(gameObject);
+    // }
     
 
     // Start is called before the first frame update

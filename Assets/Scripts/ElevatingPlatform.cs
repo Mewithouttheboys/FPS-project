@@ -13,7 +13,7 @@ public class ElevatingPlatform : MonoBehaviour
         public Transform stopPoint;
 
         [Tooltip("Ghouls that must die before moving to this stopPoint.")]
-        public List<Ghoul> requiredEnemies = new List<Ghoul>();
+        public List<EnemyHealth> requiredEnemies = new List<EnemyHealth>();
     }
 
     [Header("Movement Settings")]
@@ -51,7 +51,7 @@ public class ElevatingPlatform : MonoBehaviour
 
         FloorData currentFloor = floors[currentFloorIndex];
 
-        foreach (Ghoul enemy in currentFloor.requiredEnemies)
+        foreach (EnemyHealth enemy in currentFloor.requiredEnemies)
         {
             if (enemy != null)
             {
@@ -65,7 +65,7 @@ public class ElevatingPlatform : MonoBehaviour
         }
     }
 
-    private void HandleEnemyDied(Ghoul deadEnemy)
+    private void HandleEnemyDied(EnemyHealth deadEnemy)
     {
         deadEnemy.OnEnemyDied -= HandleEnemyDied;
 

@@ -1,11 +1,13 @@
+using System;
 using UnityEngine;
 
 // Tracks an enemy's health and whether it's dead.
 public class EnemyHealth : MonoBehaviour
 {
+    public event Action<EnemyHealth> OnEnemyDied;
+
     // How much damage the enemy can take before it dies.
     [SerializeField] float hitPoints = 100f;
-    [SerializeField] float damage = 25f;
     PlayerHealth target;
 
     // True once the enemy has died. Other scripts check it through IsDead().
@@ -34,36 +36,44 @@ public class EnemyHealth : MonoBehaviour
 
         hitPoints -= damage;
 
-        if(hitPoints <= 0)
-        {  
-            //Destroy(gameObject);
+        if (hitPoints <= 0)
+        {
             print("You're dead!");
             Die();
         }
     }
-    
+
     private void Die()
     {
-        if(isDead)
+        if (isDead)
         {
             return;
         }
 
         isDead = true;
 
-        enemyColl.enabled = false;
-
-        GetComponent<Animator>().SetTrigger("die");
-    }
-
-
-    public void AttackHitEvent()
-    {
-        if(target == null)
+        if (enemyColl != null)
         {
-            return;
+            enemyColl.enabled = false;
         }
 
-        target.GetComponent<PlayerHealth>().TakeDamage(damage);
+        Animator anim = GetComponent<Animator>();
+        if (anim != null)
+        {
+            anim.SetTrigger("die");
+        }
+
+        OnEnemyDied?.Invoke(this);
+        Destroy(gameObject);
     }
+
+    // public void AttackHitEvent()
+    // {
+    //     if (target == null)
+    //     {
+    //         return;
+    //     }
+
+    //     target.TakeDamage(damage);
+    // }
 }
