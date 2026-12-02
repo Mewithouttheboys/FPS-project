@@ -9,18 +9,16 @@ public class ElevatingPlatform : MonoBehaviour
     [Serializable]
     public class FloorData
     {
-        [Tooltip("Where the platform stops for this floor.")]
+        [Tooltip("Destination point the platform moves to for this step.")]
         public Transform stopPoint;
 
-        [Tooltip("Enemies that must die on the previous floor before moving to this stopPoint.")]
+        [Tooltip("Ghouls that must die before moving to this stopPoint.")]
         public List<Ghoul> requiredEnemies = new List<Ghoul>();
     }
 
     [Header("Movement Settings")]
     [SerializeField] private float moveSpeed = 3.0f;
     [SerializeField] private float activationDelay = 1.0f;
-
-    [Tooltip("If true, the elevator waits until the player steps onto it after enemies are cleared.")]
     [SerializeField] private bool requirePlayerBoarded = true;
 
     [Header("Floor Sequence")]
@@ -84,7 +82,6 @@ public class ElevatingPlatform : MonoBehaviour
     {
         isUnlocked = true;
         delayTimer = activationDelay;
-        Debug.Log($"Floor {currentFloorIndex} unlocked. Waiting for board: {requirePlayerBoarded}, Player on platform: {playerOnPlatform}");
     }
 
     private void FixedUpdate()
@@ -96,10 +93,9 @@ public class ElevatingPlatform : MonoBehaviour
 
         if (!isMoving)
         {
-            // Wait until the player steps onto the platform before counting down
             if (requirePlayerBoarded && !playerOnPlatform)
             {
-                delayTimer = activationDelay; // Reset timer if they step off early
+                delayTimer = activationDelay;
                 return;
             }
 
@@ -112,14 +108,12 @@ public class ElevatingPlatform : MonoBehaviour
             return;
         }
 
-        // Move toward the current target floor
         transform.position = Vector3.MoveTowards(
             transform.position,
             destination.position,
             moveSpeed * Time.fixedDeltaTime
         );
 
-        // Check if the platform has arrived at this floor's stopPoint
         if (Vector3.Distance(transform.position, destination.position) < 0.01f)
         {
             transform.position = destination.position;

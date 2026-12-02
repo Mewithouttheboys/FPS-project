@@ -1,11 +1,14 @@
-using System.Collections;
-using System.Collections.Generic;
+//using System.Collections;
+//using System.Collections.Generic;
 using System;
 using UnityEngine;
 using UnityEngine.AI;
 
 public class Ghoul : MonoBehaviour
 {
+    //gemini stuff
+    public event Action<Ghoul> OnEnemyDied;
+
     [SerializeField] private float maxHealth = 100f;
     private float currentHealth;
     private bool isDead = false;
@@ -43,10 +46,7 @@ public class Ghoul : MonoBehaviour
             Die();
         }
     }
-
     
-    //gemini stuff
-    public event Action<Ghoul> OnEnemyDied;
 
     public void Die()
     {
@@ -55,7 +55,6 @@ public class Ghoul : MonoBehaviour
 
         // Notify the platform (and anything else listening) that this enemy died
         OnEnemyDied?.Invoke(this);
-
         Destroy(gameObject);
     }
     
