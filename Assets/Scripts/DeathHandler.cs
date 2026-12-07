@@ -1,12 +1,18 @@
 using UnityEngine;
 using UnityEngine.SceneManagement;
-using StarterAssets; // Needed to access FirstPersonController
+using StarterAssets;
 
 public class DeathHandler : MonoBehaviour
 {
-    [Header("UI Reference")]
+    [Header("UI References")]
     [Tooltip("Drag your DeathScreenPanel here.")]
     [SerializeField] private GameObject deathScreenPanel;
+
+    [Tooltip("Drag ReticleCanvas here so it turns off on death.")]
+    [SerializeField] private GameObject reticleCanvas;
+
+    [Tooltip("Drag ImpactUI here so it turns off on death.")]
+    [SerializeField] private GameObject impactUI;
 
     private FirstPersonController fpsController;
     private Weapon weaponScript;
@@ -19,10 +25,19 @@ public class DeathHandler : MonoBehaviour
 
     private void Start()
     {
-        // Ensure the death screen is hidden and cursor is locked when starting/restarting
         if (deathScreenPanel != null)
         {
             deathScreenPanel.SetActive(false);
+        }
+
+        if (reticleCanvas != null)
+        {
+            reticleCanvas.SetActive(true);
+        }
+
+        if (impactUI != null)
+        {
+            impactUI.SetActive(true);
         }
 
         Time.timeScale = 1f;
@@ -30,7 +45,6 @@ public class DeathHandler : MonoBehaviour
         Cursor.visible = false;
     }
 
-    // Call this method from PlayerHealth.cs when health reaches 0
     public void HandleDeath()
     {
         if (deathScreenPanel != null)
@@ -38,21 +52,27 @@ public class DeathHandler : MonoBehaviour
             deathScreenPanel.SetActive(true);
         }
 
-        // Stop game time so ghouls stop attacking
+        if (reticleCanvas != null)
+        {
+            reticleCanvas.SetActive(false);
+        }
+
+        if (impactUI != null)
+        {
+            impactUI.SetActive(false);
+        }
+
         Time.timeScale = 0f;
 
-        // Disable player camera rotation and shooting
         if (fpsController != null) fpsController.enabled = false;
         if (weaponScript != null) weaponScript.enabled = false;
 
-        // Unlock and show the mouse cursor so buttons can be clicked
         Cursor.lockState = CursorLockMode.None;
         Cursor.visible = true;
     }
 
     public void RestartGame()
     {
-        // Unfreeze time before reloading the scene
         Time.timeScale = 1f;
         SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
     }
@@ -62,7 +82,6 @@ public class DeathHandler : MonoBehaviour
         Debug.Log("Quitting game...");
         Application.Quit();
 
-        // Stops play mode if testing inside the Unity Editor
 #if UNITY_EDITOR
         UnityEditor.EditorApplication.isPlaying = false;
 #endif
