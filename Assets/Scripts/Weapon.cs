@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using TMPro;
@@ -11,13 +12,14 @@ public class Weapon : MonoBehaviour
     [SerializeField] float range = 100f;
     // How long the gun must wait between shots (in seconds). It's a fixed setting that you adjust in the Inspector.
     [SerializeField] float shotCooldown = 0.5f;
+    // Toggle between semi-auto (click per shot) and full-auto (hold to fire).
+    [SerializeField] private bool isFullAuto = false;
     // The Input System action that listens for the fire button.
     InputAction shootAction;
     // A timer that adds shotCooldown when it starts.
     float nextShotTime = 0f;
     // Every layer except Weapons, so the gun's own colliders never block a shot.
     int shootMask;
-
 
     [SerializeField] private AmmoType ammoType;
     [SerializeField] private Ammo ammo;
@@ -31,6 +33,14 @@ public class Weapon : MonoBehaviour
     [SerializeField] float hitEffectLifetime = 0.1f;
 
     [SerializeField] TextMeshProUGUI ammoText;
+
+    [Header("Audio")]
+    [SerializeField] private AudioSource audioSource;
+    [Tooltip("Add up to 3 audio clips; one is chosen at random each shot.")]
+    [SerializeField] private AudioClip[] shootSounds = new AudioClip[3];
+    [SerializeField] private AudioClip emptySound;
+    [SerializeField] [Range(0.8f, 1.2f)] private float minPitch = 0.95f;
+    [SerializeField] [Range(0.8f, 1.2f)] private float maxPitch = 1.05f;
 
     // Runs once when the object loads.
     void Awake()
@@ -47,6 +57,16 @@ public class Weapon : MonoBehaviour
         if (FPCamera == null)
         {
             FPCamera = Camera.main;
+        }
+
+        // Grab an AudioSource on this weapon or a child if one wasn't dragged in.
+        if (audioSource == null)
+        {
+            audioSource = GetComponent<AudioSource>();
+            if (audioSource == null)
+            {
+                audioSource = GetComponentInChildren<AudioSource>();
+            }
         }
     }
 
@@ -71,8 +91,11 @@ public class Weapon : MonoBehaviour
     // Runs once per frame.
     void Update()
     {
-        // WasPressedThisFrame() is true only on the frame the button goes down, so holding it won't repeat fire.
-        if (shootAction.WasPressedThisFrame() && Time.time >= nextShotTime)
+        bool wantsToFire = isFullAuto
+            ? shootAction.IsPressed()
+            : shootAction.WasPressedThisFrame();
+
+        if (wantsToFire && Time.time >= nextShotTime)
         {
             nextShotTime = Time.time + shotCooldown;
             Shoot();
@@ -83,16 +106,22 @@ public class Weapon : MonoBehaviour
     void Shoot()
     {
         // Integrate ammo system
-        if(ammo.GetCurrentAmmo(ammoType) > 0)
+        if (ammo != null && ammo.GetCurrentAmmo(ammoType) > 0)
         {
             ProcessRaycast();
 
             // Muzzle flash effect
             PlayMuzzleFlash();
 
-            ammo.ReduceCurrentAmmo(ammoType);
+            // Gunfire sound
+            PlayShootSound();
 
-            // Play a "shoot" sound?
+            ammo.ReduceCurrentAmmo(ammoType);
+            DisplayAmmo();
+        }
+        else
+        {
+            PlayEmptySound();
         }
     }
 
@@ -105,16 +134,14 @@ public class Weapon : MonoBehaviour
         // Four of the Raycast parameters: where from, which direction, what we hit, how far.
         // "out hit" fills in our RaycastHit. The mask skips the Weapons layer, and Ignore keeps trigger colliders such as pickups from blocking shots.
         if (Physics.Raycast(FPCamera.transform.position, FPCamera.transform.forward, out hit, range, shootMask, QueryTriggerInteraction.Ignore))
-        
         {
             print("I hit this: " + hit.transform.name);
             // Damage the target (added in the tutorial)
-            EnemyHealth target = hit.transform.GetComponent<EnemyHealth>();
-
+            EnemyHealth target = hit.transform.GetComponentInParent<EnemyHealth>();
 
             CreateImpact(hit);
 
-            if(target == null)
+            if (target == null)
             {
                 return;
             }
@@ -123,25 +150,63 @@ public class Weapon : MonoBehaviour
         }
     }
 
-
-
     private void PlayMuzzleFlash()
     {
-        muzzleFlash.Play();
+        if (muzzleFlash != null)
+        {
+            muzzleFlash.Play();
+        }
     }
 
+    private void PlayShootSound()
+    {
+        if (audioSource == null || shootSounds == null || shootSounds.Length == 0)
+        {
+            return;
+        }
+
+        // Collect only assigned (non-null) clips so empty slots never get picked
+        List<AudioClip> validClips = new List<AudioClip>();
+        foreach (AudioClip clip in shootSounds)
+        {
+            if (clip != null)
+            {
+                validClips.Add(clip);
+            }
+        }
+
+        if (validClips.Count > 0)
+        {
+            AudioClip chosenClip = validClips[Random.Range(0, validClips.Count)];
+            audioSource.pitch = Random.Range(minPitch, maxPitch);
+            audioSource.PlayOneShot(chosenClip);
+        }
+    }
+
+    private void PlayEmptySound()
+    {
+        if (audioSource != null && emptySound != null)
+        {
+            audioSource.pitch = 1f;
+            audioSource.PlayOneShot(emptySound);
+        }
+    }
 
     private void CreateImpact(RaycastHit hit)
     {
-        GameObject impact = Instantiate(hitEffect, hit.point, Quaternion.LookRotation(hit.normal));
-
-        Destroy(impact, hitEffectLifetime);
+        if (hitEffect != null)
+        {
+            GameObject impact = Instantiate(hitEffect, hit.point, Quaternion.LookRotation(hit.normal));
+            Destroy(impact, hitEffectLifetime);
+        }
     }
 
     private void DisplayAmmo()
     {
-        int currentAmmo = ammo.GetCurrentAmmo(ammoType);
-
-        ammoText.text = currentAmmo.ToString();
+        if (ammo != null && ammoText != null)
+        {
+            int currentAmmo = ammo.GetCurrentAmmo(ammoType);
+            ammoText.text = currentAmmo.ToString();
+        }
     }
 }
