@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.UI;
 
 public class ElevatingPlatform : MonoBehaviour
 {
@@ -12,7 +13,7 @@ public class ElevatingPlatform : MonoBehaviour
         [Tooltip("Destination point the platform moves to for this step.")]
         public Transform stopPoint;
 
-        [Tooltip("Ghouls that must die before moving to this stopPoint.")]
+        [Tooltip("Enemies that must die before moving to this stopPoint.")]
         public List<EnemyHealth> requiredEnemies = new List<EnemyHealth>();
     }
 
@@ -20,6 +21,12 @@ public class ElevatingPlatform : MonoBehaviour
     [SerializeField] private float moveSpeed = 3.0f;
     [SerializeField] private float activationDelay = 1.0f;
     [SerializeField] private bool requirePlayerBoarded = true;
+
+    [Header("Status Indicator (Child X)")]
+    [Tooltip("Drag your child X GameObject here (works with MeshRenderer, SpriteRenderer, or UI Image).")]
+    [SerializeField] private GameObject statusIndicator;
+    [SerializeField] private Color lockedColor = Color.red;
+    [SerializeField] private Color unlockedColor = Color.green;
 
     [Header("Floor Sequence")]
     [SerializeField] private List<FloorData> floors = new List<FloorData>();
@@ -30,9 +37,22 @@ public class ElevatingPlatform : MonoBehaviour
     private bool playerOnPlatform = false;
     private float delayTimer = 0f;
 
+    private Renderer indicatorRenderer;
+    private Image indicatorImage;
+
+    private void Awake()
+    {
+        if (statusIndicator != null)
+        {
+            indicatorRenderer = statusIndicator.GetComponentInChildren<Renderer>();
+            indicatorImage = statusIndicator.GetComponentInChildren<Image>();
+        }
+    }
+
     private void Start()
     {
         IsPlayerMovementLocked = false;
+        SetIndicatorColor(lockedColor);
 
         if (floors.Count > 0)
         {
@@ -48,6 +68,7 @@ public class ElevatingPlatform : MonoBehaviour
         isUnlocked = false;
         isMoving = false;
         UpdateMovementLock();
+        SetIndicatorColor(lockedColor);
 
         FloorData currentFloor = floors[currentFloorIndex];
 
@@ -64,6 +85,30 @@ public class ElevatingPlatform : MonoBehaviour
             UnlockCurrentFloor();
         }
     }
+
+
+    private void UpdateLastEnemyHighlight()
+    {
+        if (currentFloorIndex < 0 || currentFloorIndex >= floors.Count) return;
+
+        List<EnemyHealth> remaining = floors[currentFloorIndex].requiredEnemies;
+
+        // First clear highlights on all enemies in this floor's list
+        foreach (EnemyHealth enemy in remaining)
+        {
+            if (enemy != null)
+            {
+                enemy.SetLastEnemyHighlight(false);
+            }
+        }
+
+        // If exactly one enemy is left alive on this floor, highlight it through walls
+        if (remaining.Count == 1 && remaining[0] != null)
+        {
+            remaining[0].SetLastEnemyHighlight(true);
+        }
+    }
+
 
     private void HandleEnemyDied(EnemyHealth deadEnemy)
     {
@@ -82,6 +127,21 @@ public class ElevatingPlatform : MonoBehaviour
     {
         isUnlocked = true;
         delayTimer = activationDelay;
+        SetIndicatorColor(unlockedColor);
+    }
+
+    private void SetIndicatorColor(Color targetColor)
+    {
+        if (indicatorRenderer != null)
+        {
+            // Uses material instance so changing color doesn't permanently edit a shared asset
+            indicatorRenderer.material.color = targetColor;
+        }
+
+        if (indicatorImage != null)
+        {
+            indicatorImage.color = targetColor;
+        }
     }
 
     private void FixedUpdate()

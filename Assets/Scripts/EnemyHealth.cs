@@ -16,6 +16,26 @@ public class EnemyHealth : MonoBehaviour
     // The enemy's collider, which gets turned off when the enemy dies.
     Collider enemyColl;
 
+
+    [Header("Last Enemy Highlight")]
+    [Tooltip("Child mesh/indicator set to render on top (ZTest Always) when this is the last enemy on the floor.")]
+    [SerializeField] private GameObject lastEnemyHighlight;
+
+    private void Start()
+    {
+        SetLastEnemyHighlight(false);
+    }
+
+    public void SetLastEnemyHighlight(bool active)
+    {
+        if (lastEnemyHighlight != null && !isDead)
+        {
+            lastEnemyHighlight.SetActive(active);
+        }
+    }
+
+
+
     // Runs once when the object loads.
     void Awake()
     {
