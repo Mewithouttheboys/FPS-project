@@ -28,6 +28,13 @@ public class ElevatingPlatform : MonoBehaviour
     [SerializeField] private Color lockedColor = Color.red;
     [SerializeField] private Color unlockedColor = Color.green;
 
+    [Header("Unlock Chime Audio")]
+    [Tooltip("AudioSource used to play the chime when X turns green (optional; falls back to one on this GameObject).")]
+    [SerializeField] private AudioSource chimeAudioSource;
+    [Tooltip("Chime sound played when the platform unlocks and X turns green.")]
+    [SerializeField] private AudioClip unlockChime;
+
+
     [Header("Floor Sequence")]
     [SerializeField] private List<FloorData> floors = new List<FloorData>();
 
@@ -46,6 +53,11 @@ public class ElevatingPlatform : MonoBehaviour
         {
             indicatorRenderer = statusIndicator.GetComponentInChildren<Renderer>();
             indicatorImage = statusIndicator.GetComponentInChildren<Image>();
+        }
+
+        if (chimeAudioSource == null)
+        {
+            chimeAudioSource = GetComponent<AudioSource>();
         }
     }
 
@@ -128,6 +140,11 @@ public class ElevatingPlatform : MonoBehaviour
         isUnlocked = true;
         delayTimer = activationDelay;
         SetIndicatorColor(unlockedColor);
+
+        if (chimeAudioSource != null && unlockChime != null)
+        {
+            chimeAudioSource.PlayOneShot(unlockChime);
+        }
     }
 
     private void SetIndicatorColor(Color targetColor)
