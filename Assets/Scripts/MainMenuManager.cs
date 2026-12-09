@@ -3,9 +3,9 @@ using UnityEngine.SceneManagement;
 
 public class MainMenuManager : MonoBehaviour
 {
-    public void LoadScene(string sceneName)
+    public void LoadScene()
     {  
-        SceneManager.LoadScene(sceneName);
+        SceneManager.LoadScene(0);
     }
 
     public void QuitGame()
